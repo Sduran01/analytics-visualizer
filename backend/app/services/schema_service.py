@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine, inspect
 from app.settings.config import Config
-from pydantic import field_validator, create_model
-from typing import Literal
+from pydantic import field_validator, create_model, BaseModel, model_validator
+from typing import Literal, Type
 from app.schemas.query_schema import ConstructedQuery
 import sqlalchemy
 
@@ -21,7 +21,7 @@ def load_schema():
 
     return inspector
 
-def get_schema(inspector: sqlalchemy.engine.reflection.Inspector)-> dict:
+def get_schema_map(inspector: sqlalchemy.engine.reflection.Inspector)-> dict:
     """
         Returns:
         {
@@ -43,34 +43,88 @@ def get_schema(inspector: sqlalchemy.engine.reflection.Inspector)-> dict:
 
     
 
-def build_dynamic_query_model(schema: dict):
+# def build_dynamic_query_model(schema: dict) -> type[ConstructedQuery]:
 
-    tables = set(schema.keys())
+#     tables = set(schema.keys())
 
-    class DynamicQuery(ConstructedQuery):
+#     class DynamicQuery(ConstructedQuery):
 
-        @field_validator("schema")
-        def validate_schema(cls, v):
+#         @field_validator("schema")
+#         def validate_schema(cls, v):
 
-            if v is None:
-                return v
+#             if v is None:
+#                 return v
 
-            for table in v.tables:
+#             for table in v.tables:
 
-                if table.name not in tables:
-                    raise ValueError(f"Invalid table {table.name}")
+#                 if table.name not in tables:
+#                     raise ValueError(f"Invalid table {table.name}")
 
-                valid_columns = schema[table.name]
+#                 valid_columns = schema[table.name]
 
-                for col in table.columns:
-                    if col.name not in valid_columns:
-                        raise ValueError(
-                            f"{col.name} not in table {table.name}"
-                        )
+#                 for col in table.columns:
+#                     if col.name not in valid_columns:
+#                         raise ValueError(
+#                             f"{col.name} not in table {table.name}"
+#                         )
 
-            return v
+#             return v
+
+#     return DynamicQuery
+def build_dynamic_query_model(schema: dict) -> type[ConstructedQuery]:
+
+    # table domain
+    table_names = list(schema.keys())
+    TableLiteral = Literal[tuple(table_names)]
+
+    # column domain (union of all columns)
+    all_columns = sorted({col for cols in schema.values() for col in cols})
+    ColumnLiteral = Literal[tuple(all_columns)]
+
+    # dynamic column model
+    DynamicColumn = create_model(
+        "DynamicColumn",
+        name=(ColumnLiteral, ...)
+    )
+
+    # dynamic table model
+    DynamicTable = create_model(
+        "DynamicTable",
+        name=(TableLiteral, ...)
+    )
+
+    # final query model
+    DynamicQuery = create_model(
+        "DynamicQuery",
+        semantic_query=(str, ...),
+        intention=(Literal[
+            "aggregation",
+            "grouped_aggregation",
+            "trendy_analysis",
+            "correlation",
+            "average"
+        ], ...),
+        tables=(list[DynamicTable] | None, None),
+        columns=(list[DynamicColumn] | None, None),
+        __base__=ConstructedQuery
+    )
 
     return DynamicQuery
+
+
+def get_validated_query_model() -> type[ConstructedQuery]:
+    """
+    Orchestrates the database inspection and returns a Pydantic 
+    model capable of validating queries against the live schema.
+    """
+    # 1. Get the Inspector
+    inspector = load_schema()
+    
+    # 2. Extract the column mapping
+    schema_map = get_schema_map(inspector)
+    
+    # 3. Build and return the dynamic class
+    return build_dynamic_query_model(schema_map)
 
 
 
@@ -78,7 +132,7 @@ def build_dynamic_query_model(schema: dict):
 
 if __name__ == "__main__":
     inspector = load_schema()
-    schema = get_schema(inspector)
+    schema = get_schema_map(inspector)
     
     DynamicQuery = build_dynamic_query_model(schema)
     query = DynamicQuery(

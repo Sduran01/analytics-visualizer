@@ -24,7 +24,9 @@ class ConstructedQuery(BaseModel):
                        'trendy_analysis',
                        'correlation', 
                        'average']
-    schema: SchemaDB | None= None
+    # schema: SchemaDB  | None = None
+    tables: list[TableDB] | None = None
+    columns: list[ColumnDB] | None = None
 
 
 

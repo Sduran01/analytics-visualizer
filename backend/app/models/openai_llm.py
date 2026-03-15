@@ -3,8 +3,7 @@ from app.models.base_llm import BaseLLM
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from app.schemas.query_schema import ConstructedQuery
-from typing import Type, List, Dict, Any, Union
-import pprint
+from typing import Type, List, Dict, Any
 #loads all variables from your .env file into the current environment
 load_dotenv()
 
@@ -16,7 +15,8 @@ class OpenAILLM(BaseLLM):
     
     
 
-    def generate(self, prompt:List[Dict[str, Any]], schema: Type[BaseModel] | None =None) -> Union[str, BaseModel]:
+    def generate(self, prompt:List[Dict[str, Any]], schema: Type[BaseModel] | None =None) -> str | BaseModel:
+        print('schema openaillm', schema)
         if schema:
         
             response = self.client.responses.parse(
@@ -68,14 +68,15 @@ if __name__ == "__main__":
     model = OpenAILLM()
     output = model.generate(prompt, ConstructedQuery)
     print(f'output type {type(output)}')
-    metadata = {
+    print(output)
+    # metadata = {
     
-        "semantic_query":output.semantic_query,
-        "intention":output.intention
-    }
-    query = "find the average for revenue from january to august for 2025"
-    print("\n\nPrompt:")
-    pprint.pp(prompt, compact=True, width=100)
+    #     "semantic_query":output.semantic_query,
+    #     "intention":output.intention
+    # }
+    # query = "find the average for revenue from january to august for 2025"
+    # print("\n\nPrompt:")
+    # pprint.pp(prompt, compact=True, width=100)
 
-    print("\nOutput:")
-    pprint.pp(metadata, compact=True)
+    # print("\nOutput:")
+    # pprint.pp(metadata, compact=True)
