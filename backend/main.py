@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Dict, Any
+import os
 
 class User(BaseModel):
     username: str
@@ -27,5 +28,4 @@ async def root():
 
 
 if __name__ == "__main__":
-    
-    pass
+   print('entry point')

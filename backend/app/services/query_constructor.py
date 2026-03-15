@@ -1,11 +1,16 @@
-from app.models.query_model import AnalyticsQueryRequest
-from app.models.constructed_query import ConstructedQuery
+from app.schemas.query_schema import AnalyticsQueryRequest
+from app.schemas.query_schema import ConstructedQuery
+from app.models.base_llm import BaseLLM
 
 class QueryConstructor():
-    def __init__(self, llm):
+    def __init__(self, llm: BaseLLM):
         self.llm = llm
+        
+        
 
     def construct(self, query: AnalyticsQueryRequest) -> ConstructedQuery:
+
+        
         return query
 
 if __name__ == "__main__":
