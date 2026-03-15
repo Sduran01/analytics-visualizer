@@ -11,21 +11,20 @@ class QueryConstructor():
     def __init__(self, llm: BaseLLM):
         self.llm = llm
         
-        
-
     def construct(self, query: AnalyticsQueryRequest, schema: Type[ConstructedQuery] | None =None) -> ConstructedQuery | str:
        
-        
         prompt = get_constructor_prompt(query.query, schema is not None)
         output = self.llm.generate(prompt, schema)
+
         return output
         
         
 
 if __name__ == "__main__":
+
     try:
         query_constructor = QueryConstructor(OpenAILLM())
-        query_request = AnalyticsQueryRequest(query="get the average amount per rentaladf for every customerasd")
+        query_request = AnalyticsQueryRequest(query="get the average amount per rental for every customer")
         DynamicConstructedQuery = get_validated_query_model()
         print(query_request)
         output = query_constructor.construct(query_request, DynamicConstructedQuery)
