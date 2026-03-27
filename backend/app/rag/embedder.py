@@ -1,18 +1,20 @@
-from app.models.openai_llm import EmbeddingOpenAILLM
-
+from app.models.openai_llm import OpenAIEmbedder
+from app.models.base_llm import BaseEmbedder
 
 class Embedder:
-    def __init__(self, model:EmbeddingOpenAILLM):
+    def __init__(self, model:BaseEmbedder):
+        if model is None:
+            raise ValueError('model can not be none')
         self.model = model
 
-    def embed(self, query:str | list[str]):
+    def embed(self, query_texts:str | list[str])->list[list[float]]:
 
-        embeddings = self.model.generate(query=query)
+        embeddings = self.model.generate(query_texts=query_texts)
         return embeddings
-
+        
 
 
 if __name__ == "__main__":
-    model = Embedder(EmbeddingOpenAILLM())
+    model = Embedder(OpenAIEmbedder())
     embeddings = model.embed("how are you")
     print(embeddings)

@@ -1,4 +1,4 @@
-from app.schemas.query_schema import AnalyticsQueryRequest
+from app.schemas.query_schema import AnalyticsQuery
 from app.schemas.query_schema import ConstructedQuery
 from app.models.base_llm import BaseLLM
 from app.models.openai_llm import OpenAILLM
@@ -7,14 +7,20 @@ from app.services.schema_service import get_validated_query_model
 from pydantic import BaseModel
 from typing import Type
 
+
+
+
 class QueryConstructor():
-    def __init__(self, llm: BaseLLM):
-        self.llm = llm
+    def __init__(self, model: BaseLLM):
+        if model is None:
+            raise ValueError('model can not be none')
+
+        self.model = model
         
-    def construct(self, query: AnalyticsQueryRequest, schema: Type[ConstructedQuery] | None =None) -> ConstructedQuery | str:
-       
-        prompt = get_constructor_prompt(query.query, schema is not None)
-        output = self.llm.generate(prompt, schema)
+    def construct(self, query: AnalyticsQuery) -> ConstructedQuery:
+        
+        prompt = get_constructor_prompt(query.query)
+        output = self.model.generate_structured(prompt, schema=ConstructedQuery)
 
         return output
         
@@ -24,10 +30,10 @@ if __name__ == "__main__":
 
     try:
         query_constructor = QueryConstructor(OpenAILLM())
-        query_request = AnalyticsQueryRequest(query="get the average amount per rental for every customer")
+        query_request = AnalyticsQuery(query="get the average amount per rental for every customer")
         DynamicConstructedQuery = get_validated_query_model()
         print(query_request)
-        output = query_constructor.construct(query_request, DynamicConstructedQuery)
+        output = query_constructor.construct(query_request)
         print(output)
 
     except Exception as e:

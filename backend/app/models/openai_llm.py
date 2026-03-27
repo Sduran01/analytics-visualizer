@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from dotenv import load_dotenv
 from app.schemas.query_schema import ConstructedQuery
 from typing import Type, List, Dict, Any
+
 #loads all variables from your .env file into the current environment
 load_dotenv()
 
@@ -12,19 +13,8 @@ class OpenAILLM(BaseLLM):
         self.client=OpenAI()
         self.model = model
     
-    
 
-    def generate(self, prompt:List[Dict[str, Any]], schema: Type[BaseModel] | None =None) -> str | BaseModel:
-        
-        if schema:
-        
-            response = self.client.responses.parse(
-                model=self.model,
-                input=prompt,
-                text_format=schema
-            )
-            
-            return response.output_parsed
+    def generate(self,prompt:str |List[Dict[str, str]], ) -> str:
         
         response = self.client.responses.create(
             model=self.model,
@@ -32,15 +22,32 @@ class OpenAILLM(BaseLLM):
         )
         return response.output_text
     
+    def generate_structured(self,
+                            prompt: str| List[Dict[str, str]],
+                            schema: Type[BaseModel]) -> BaseModel:
+        response = self.client.responses.parse(
+                model=self.model,
+                input=prompt,
+                text_format=schema
+            )
+        return response.output_parsed
+    
 
-class EmbeddingOpenAILLM(BaseEmbedder):
+
+        
+    
+
+class OpenAIEmbedder(BaseEmbedder):
     def __init__(self, model:str='text-embedding-3-small'):
         self.client = OpenAI()
         self.model = model
 
-    def generate(self, query:str | list[str])-> list[list[float]]:
+    def generate(self, query_texts:str | list[str])-> list[list[float]]:
+
+        
+
         response = self.client.embeddings.create(
-            input=query,
+            input=query_texts,
             model=self.model
         )
        
@@ -50,10 +57,19 @@ class EmbeddingOpenAILLM(BaseEmbedder):
         return embeddings
         
         
-        
+from app.prompts.query_prompt import get_constructor_prompt
 
 if __name__ == "__main__":
-    embedding_model = EmbeddingOpenAILLM()
-    embedding_model.generate(["get the average amount per rental for every customer",
-                              'get the total amount'])
+    embedding_model = OpenAIEmbedder()
+    llm_model = OpenAILLM()
+
+    inputs = ["how are you doing", get_constructor_prompt('get the top 10 employees of the month')]
+    outputs = []
+    for query in inputs:
+        outputs.append(llm_model.generate_structured(query, ConstructedQuery))
+
+    for output in outputs:
+        print(output)
+   
+    
     

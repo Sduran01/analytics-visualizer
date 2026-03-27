@@ -6,11 +6,15 @@ from pydantic import BaseModel
 class BaseLLM(ABC):
 
     @abstractmethod
-    def generate(self, prompt:list[dict[str, Any]], schema: Type[BaseModel] | None =None) -> str:
+    def generate(self, prompt:str | list[dict[str, str]]) -> str:
+        pass
+    @abstractmethod
+    def generate_structured(self, prompt:str | list[dict[str,str]],
+                             schema:Type[BaseModel]) -> BaseModel:
         pass
 
 class BaseEmbedder(ABC):
     
     @abstractmethod
-    def generate(self, query:str | list[str]) -> list[float]:
+    def generate(self, query_texts:str | list[str]) -> list[list[float]]:
         pass
