@@ -10,11 +10,12 @@ class Embedder:
     def embed(self, query_texts:str | list[str])->list[list[float]]:
 
         embeddings = self.model.generate(query_texts=query_texts)
+        
         return embeddings
         
 
 
 if __name__ == "__main__":
-    model = Embedder(OpenAIEmbedder())
+    model = Embedder()
     embeddings = model.embed("how are you")
-    print(embeddings)
+    print(len(embeddings[0]))

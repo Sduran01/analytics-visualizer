@@ -33,7 +33,7 @@ Assumptions:
 -the log_dir is relative to the path you're currently calling this from.
 """
 class EvaluationLogger:
-    def __init__(self,log_dir:str = '../logs', run_dir:str=None):
+    def __init__(self,log_dir:str = '../logs'):
         
         self.log_dir = Path(log_dir)
 
@@ -41,8 +41,8 @@ class EvaluationLogger:
             raise FileNotFoundError(f"The directory '{self.log_dir}' does not exist.")
        
         
-        if run_dir is None:
-            run_dir = self._get_next_run_dir()
+        
+        run_dir = self._get_next_run_dir()
             
 
         self.run_dir = self.log_dir / run_dir
@@ -55,8 +55,6 @@ class EvaluationLogger:
         #get all folders like run_001 for example.
         log_folders = [folder for folder in self.log_dir.glob('run_*') 
                        if folder.is_dir() and folder.name.split('_')[-1].isdigit()]
-
-        print(log_folders) 
 
         #default to run_001 if not run folders exist
         if not len(log_folders):

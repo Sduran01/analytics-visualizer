@@ -19,7 +19,7 @@ class User(BaseModel):
 
 app = FastAPI()
 app.state.chroma_client = chromadb.PersistentClient(
-    path=config.VECTOR_STORE_PATH
+    path=config.TEST_VECTOR_STORE_PATH
 )
 
 @app.post('/user/{user_id}')
